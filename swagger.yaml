@@ -1,0 +1,366 @@
+swagger: "2.0"
+info:
+  title: Orders and Goods API
+  version: 1.0.0
+  description: API for managing goods and customer orders
+
+host: "localhost:5000"
+basePath: "/api"
+schemes:
+  - http
+
+paths:
+  /goods:
+    get:
+      summary: Get all goods
+      responses:
+        200:
+          description: List of goods
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Goods"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    post:
+      summary: Create new goods
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/GoodsCreateRequest"
+      responses:
+        201:
+          description: Goods created
+          schema:
+            $ref: "#/definitions/Goods"
+        400:
+          description: Invalid request
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /goods/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+        format: uuid
+        description: ID of the goods item
+
+    get:
+      summary: Get a single goods item
+      responses:
+        200:
+          description: Goods found
+          schema:
+            $ref: "#/definitions/Goods"
+        404:
+          description: Goods not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    patch:
+      summary: Update goods
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/GoodsUpdateRequest"
+      responses:
+        200:
+          description: Goods updated
+          schema:
+            $ref: "#/definitions/Goods"
+        400:
+          description: Invalid request
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        404:
+          description: Goods not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    delete:
+      summary: Delete goods
+      responses:
+        204:
+          description: Goods deleted
+        404:
+          description: Goods not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /orders:
+    get:
+      summary: Get all orders
+      responses:
+        200:
+          description: List of orders
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Order"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    post:
+      summary: Create new order
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/OrderCreateRequest"
+      responses:
+        201:
+          description: Order created
+          schema:
+            $ref: "#/definitions/Order"
+        400:
+          description: Invalid request
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /orders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+        format: uuid
+        description: ID of the order
+
+    get:
+      summary: Get a single order
+      responses:
+        200:
+          description: Order found
+          schema:
+            $ref: "#/definitions/Order"
+        404:
+          description: Order not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    patch:
+      summary: Update order
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/OrderUpdateRequest"
+      responses:
+        200:
+          description: Order updated
+          schema:
+            $ref: "#/definitions/Order"
+        400:
+          description: Invalid request
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        404:
+          description: Order not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    delete:
+      summary: Delete order
+      responses:
+        204:
+          description: Order deleted
+        404:
+          description: Order not found
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        500:
+          description: Internal server error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+definitions:
+  Goods:
+    type: object
+    required:
+      - id
+      - name
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        type: string
+      description:
+        type: string
+      price:
+        type: number
+        format: float
+        minimum: 0
+      quantity_in_stock:
+        type: integer
+        minimum: 0
+    example:
+      id: "e7f54c2a-4b21-4b3f-9a5f-56b9e5dbe417"
+      name: "Apple"
+      description: "Fresh red apple"
+      price: 1.2
+      quantity_in_stock: 100
+
+  GoodsCreateRequest:
+    type: object
+    required:
+      - name
+      - price
+      - quantity_in_stock
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      price:
+        type: number
+        format: float
+        minimum: 0
+      quantity_in_stock:
+        type: integer
+        minimum: 0
+    example:
+      name: "Banana"
+      description: "Fresh yellow banana"
+      price: 0.8
+      quantity_in_stock: 50
+
+  GoodsUpdateRequest:
+    type: object
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      price:
+        type: number
+        format: float
+        minimum: 0
+      quantity_in_stock:
+        type: integer
+        minimum: 0
+
+  OrderItem:
+    type: object
+    required:
+      - goods_id
+      - quantity
+    properties:
+      goods_id:
+        type: string
+        format: uuid
+      quantity:
+        type: integer
+        minimum: 1
+    example:
+      goods_id: "e7f54c2a-4b21-4b3f-9a5f-56b9e5dbe417"
+      quantity: 3
+
+  Order:
+    type: object
+    required:
+      - id
+      - customer_name
+      - items
+    properties:
+      id:
+        type: string
+        format: uuid
+      customer_name:
+        type: string
+      created_at:
+        type: string
+        format: date-time
+      status:
+        type: string
+        enum: [Pending, Paid, Shipped, Completed, Cancelled]
+      items:
+        type: array
+        items:
+          $ref: "#/definitions/OrderItem"
+    example:
+      id: "d1e7bb21-524f-4cf0-82d0-71f4a3b9b821"
+      customer_name: "Alice"
+      created_at: "2025-10-18T18:00:00Z"
+      status: "Pending"
+      items:
+        - goods_id: "e7f54c2a-4b21-4b3f-9a5f-56b9e5dbe417"
+          quantity: 5
+
+  OrderCreateRequest:
+    type: object
+    required:
+      - customer_name
+      - items
+    properties:
+      customer_name:
+        type: string
+      items:
+        type: array
+        items:
+          $ref: "#/definitions/OrderItem"
+    example:
+      customer_name: "Bob"
+      items:
+        - goods_id: "e7f54c2a-4b21-4b3f-9a5f-56b9e5dbe417"
+          quantity: 2
+
+  OrderUpdateRequest:
+    type: object
+    required:
+      - status
+    properties:
+      status:
+        type: string
+        enum: [Pending, Paid, Shipped, Completed, Cancelled]
+    example:
+      status: "Shipped"
+
+  ErrorResponse:
+    type: object
+    properties:
+      message:
+        type: string
+    example:
+      message: "Resource not found"

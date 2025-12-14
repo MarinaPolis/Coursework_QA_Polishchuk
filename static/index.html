@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI Store Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-box-open me-2 text-primary"></i>KPI Store <span class="badge bg-primary ms-2">Admin</span>
+            </a>
+            <span class="text-white-50" id="clock">00:00:00</span>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 py-4">
+        
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted text-uppercase mb-2">Всього товарів</h6>
+                                <h2 class="mb-0 fw-bold" id="totalGoodsCount">0</h2>
+                            </div>
+                            <div class="icon-box bg-primary-subtle text-primary rounded-circle">
+                                <i class="fa-solid fa-cubes fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted text-uppercase mb-2">Активні замовлення</h6>
+                                <h2 class="mb-0 fw-bold" id="activeOrdersCount">0</h2>
+                            </div>
+                            <div class="icon-box bg-warning-subtle text-warning rounded-circle">
+                                <i class="fa-solid fa-cart-shopping fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted text-uppercase mb-2">Загальна вартість складу</h6>
+                                <h2 class="mb-0 fw-bold text-success" id="totalStockValue">$0.00</h2>
+                            </div>
+                            <div class="icon-box bg-success-subtle text-success rounded-circle">
+                                <i class="fa-solid fa-dollar-sign fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-warehouse me-2"></i>Склад товарів</h5>
+                        <div>
+                             <button class="btn btn-outline-danger btn-sm me-2" onclick="deleteAllGoods()">
+                                <i class="fa-solid fa-trash-can me-1"></i> Очистити все
+                            </button>
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addGoodsModal">
+                                <i class="fa-solid fa-plus me-1"></i> Додати
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <input type="text" id="searchGoods" class="form-control mb-3" placeholder="🔍 Пошук товарів...">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Назва / ID</th>
+                                        <th>Ціна</th>
+                                        <th>Залишок</th>
+                                        <th class="text-end">Дії</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="goodsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-list-check me-2"></i>Замовлення</h5>
+                        <div>
+                             <button class="btn btn-outline-danger btn-sm me-2" onclick="deleteAllOrders()">
+                                <i class="fa-solid fa-trash-can me-1"></i> Очистити все
+                            </button>
+                            <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#createOrderModal">
+                                <i class="fa-solid fa-plus me-1"></i> Створити
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Клієнт</th>
+                                        <th>Статус</th>
+                                        <th class="text-end">Дії</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addGoodsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📦 Новий товар</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="goodsForm">
+                        <div class="mb-3">
+                            <label class="form-label">Назва</label>
+                            <input type="text" class="form-control" id="m_goodsName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Опис</label>
+                            <textarea class="form-control" id="m_goodsDesc" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Ціна ($)</label>
+                                <input type="number" class="form-control" id="m_goodsPrice" step="0.01" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Кількість</label>
+                                <input type="number" class="form-control" id="m_goodsQty" required step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="button" class="btn btn-primary" onclick="createGoods()">Зберегти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editGoodsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">✏️ Редагувати товар</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="e_goodsId">
+                    <div class="mb-3">
+                        <label class="form-label">Назва</label>
+                        <input type="text" class="form-control" id="e_goodsName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Опис</label>
+                        <textarea class="form-control" id="e_goodsDesc" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Ціна ($)</label>
+                            <input type="number" class="form-control" id="e_goodsPrice" step="0.01">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Кількість</label>
+                            <input type="number" class="form-control" id="e_goodsQty">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="button" class="btn btn-warning" onclick="saveEditedGoods()">Оновити</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🛒 Нове замовлення</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="orderForm">
+                        <div class="mb-3">
+                            <label class="form-label">Ім'я клієнта</label>
+                            <input type="text" class="form-control" id="m_custName" placeholder="Введіть ім'я..." required>
+                        </div>
+
+                        <hr class="text-muted">
+
+                        <div class="row align-items-end g-2 mb-3 bg-light p-2 rounded">
+                            <div class="col-md-7">
+                                <label class="form-label small">Товар</label>
+                                <select class="form-select" id="m_tempGoodsSelect"></select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">Кількість</label>
+                                <input type="number" class="form-control" id="m_tempQty" value="1" min="1" step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')">                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-outline-primary w-100" onclick="addItemToOrderList()">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h6>Склад замовлення:</h6>
+                        <div class="table-responsive border rounded" style="max-height: 200px; overflow-y: auto;">
+                            <table class="table table-sm table-striped mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>Товар</th>
+                                        <th style="width: 100px;">К-сть</th>
+                                        <th style="width: 50px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tempOrderTableBody">
+                                    <tr id="emptyRow">
+                                        <td colspan="3" class="text-center text-muted small py-3">Список порожній</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="button" class="btn btn-success" onclick="createOrderMult()">Оформити замовлення</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto" id="toastTitle">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

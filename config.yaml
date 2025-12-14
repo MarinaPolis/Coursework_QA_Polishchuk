@@ -1,0 +1,14 @@
+app:
+  name: "Online Shop"
+  debug: true
+
+database:
+  url: "sqlite:///./app.db"
+
+business_logic:
+  max_items_per_order: 10
+  max_product_price: 10000.00  
+  min_order_total_value: 3.00 
+logging:
+  level: "INFO"
+  file: "app.log"
